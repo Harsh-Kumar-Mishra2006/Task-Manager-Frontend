@@ -11,10 +11,9 @@ const api = axios.create({
     'Content-Type': 'application/json',
     Accept: 'application/json',
   },
-  withCredentials: true, // FIX #4/#9: cookie is the single source of auth
+  withCredentials: true,
 });
 
-// ── Request: no token header — httpOnly cookie carries the session ──
 api.interceptors.request.use(
   (config) => {
     if (import.meta.env.DEV) {
@@ -25,17 +24,14 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// ── Response: unify errors + per-message toast throttle ──
 const TOAST_THROTTLE_MS = 1500;
 const recentToasts = new Map();
 
-// FIX #10: throttle per message, not globally
 const toastOnce = (message, type = 'error') => {
   const now = Date.now();
   const last = recentToasts.get(message) ?? 0;
   if (now - last < TOAST_THROTTLE_MS) return;
   recentToasts.set(message, now);
-  // prune occasionally so the map doesn't grow unbounded
   if (recentToasts.size > 50) {
     for (const [k, t] of recentToasts) {
       if (now - t > TOAST_THROTTLE_MS) recentToasts.delete(k);
@@ -55,7 +51,6 @@ api.interceptors.response.use(
       });
     }
 
-    // Network-level
     if (error.code === 'ECONNABORTED') {
       toastOnce('Request timeout — please try again');
       return Promise.reject(error);
@@ -68,13 +63,11 @@ api.interceptors.response.use(
     const status = error.response?.status;
     const data = error.response?.data || {};
 
-    // Auth errors
     if (status === 401) {
       const url = error.config?.url || '';
       const isAuthAttempt =
         url.includes('/auth/login') || url.includes('/auth/signup');
       if (!isAuthAttempt) {
-        // FIX #5: clear the cookie server-side too (fire-and-forget)
         api.post('/api/auth/logout').catch(() => {});
         window.dispatchEvent(new CustomEvent('auth:expired'));
       }
@@ -87,7 +80,7 @@ api.interceptors.response.use(
     }
 
     if (status === 404) {
-      return Promise.reject(error); // quiet — often expected
+      return Promise.reject(error); 
     }
 
     if (status >= 500) {
@@ -95,7 +88,6 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // 400 / 422
     const msg =
       data.error ||
       data.message ||
