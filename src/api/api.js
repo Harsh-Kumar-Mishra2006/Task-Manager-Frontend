@@ -11,11 +11,17 @@ const api = axios.create({
     'Content-Type': 'application/json',
     Accept: 'application/json',
   },
-  withCredentials: true,
+  withCredentials: true, // Keep this so cookies work alongside headers
 });
 
 api.interceptors.request.use(
   (config) => {
+    // Attach the token if it exists
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
     if (import.meta.env.DEV) {
       console.log(`[API] ${config.method.toUpperCase()} ${config.url}`);
     }
@@ -67,8 +73,16 @@ api.interceptors.response.use(
       const url = error.config?.url || '';
       const isAuthAttempt =
         url.includes('/auth/login') || url.includes('/auth/signup');
+      
       if (!isAuthAttempt) {
+        // Clear local token immediately
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        
+        // Quietly tell backend to clear cookie
         api.post('/api/auth/logout').catch(() => {});
+        
+        // Trigger logout in UI
         window.dispatchEvent(new CustomEvent('auth:expired'));
       }
       return Promise.reject(error);

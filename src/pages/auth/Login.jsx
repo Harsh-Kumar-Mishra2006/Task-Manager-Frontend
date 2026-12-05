@@ -32,7 +32,7 @@ export default function Login() {
     try {
       await login({ email: form.email.trim(), password: form.password });
       toast.success('Welcome back!');
-      navigate(from, { replace: true });
+      navigate('/tasks', { replace: true });
     } catch {
       // API interceptor already showed the error toast
     } finally {

@@ -9,16 +9,19 @@ export const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => authService.getCachedUser());
   const [loading, setLoading] = useState(true);
-  const [authError, setAuthError] = useState(null); // FIX: surfaced to login page
+  const [authError, setAuthError] = useState(null);
 
-  // ── Bootstrap: if a cached user exists, validate via /profile ──
+  // ── Bootstrap: check for cached user before calling /profile ──
   useEffect(() => {
     let cancelled = false;
 
     const bootstrap = async () => {
-      // FIX #6: no token check — just try /profile if we have a cached user
-      // OR always try /profile so a cookie-only session can resume after a
-      // hard refresh where localStorage was cleared (private mode, etc).
+      const cached = authService.getCachedUser();
+      if (!cached) {
+        setLoading(false);
+        return;
+      }
+
       try {
         const fresh = await authService.getProfile();
         if (!cancelled) {
@@ -26,7 +29,6 @@ export function AuthProvider({ children }) {
           setAuthError(null);
         }
       } catch {
-        // No session / expired — clear local cache
         authService.clearSession();
         if (!cancelled) setUser(null);
       } finally {
@@ -35,9 +37,7 @@ export function AuthProvider({ children }) {
     };
 
     bootstrap();
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, []);
 
   // ── Session expiry from api.js interceptor ─────────────
@@ -57,13 +57,12 @@ export function AuthProvider({ children }) {
     const { user: loggedInUser } = await authService.login(credentials);
     setUser(loggedInUser);
     setAuthError(null);
-    getSocket(); // initialise socket after auth (uses cookie)
+    getSocket(); 
     return loggedInUser;
   }, []);
 
   const signup = useCallback(async (payload) => {
     const result = await authService.signup(payload);
-    // Signup does NOT log in — UI must redirect to /login
     return result;
   }, []);
 
@@ -80,7 +79,6 @@ export function AuthProvider({ children }) {
     return fresh;
   }, []);
 
-  // FIX #6: single source of truth — the backend-validated user object
   const isAuthenticated = !!user;
 
   const value = useMemo(

@@ -2,6 +2,7 @@
 import api from '../api/api';
 
 const USER_KEY = 'user';
+const TOKEN_KEY = 'token';
 
 const saveUser = (user) => {
   if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -9,6 +10,7 @@ const saveUser = (user) => {
 
 const clearSession = () => {
   localStorage.removeItem(USER_KEY);
+  localStorage.removeItem(TOKEN_KEY); // Clear token on logout
 };
 
 const getCachedUser = () => {
@@ -36,8 +38,13 @@ const signup = async ({ name, email, password, username, phone, profile } = {}) 
 //login
 const login = async ({ email, password }) => {
   const res = await api.post('/api/auth/login', { email, password });
+  
   const user = res.data?.user || null;
+  const token = res.data?.data; // The token is returned inside the 'data' property
+  
   if (user) saveUser(user);
+  if (token) localStorage.setItem(TOKEN_KEY, token); // Save token!
+  
   return { user };
 };
 
@@ -46,6 +53,7 @@ const logout = async () => {
   try {
     await api.post('/api/auth/logout');
   } catch {
+    // Ignore network errors during logout
   } finally {
     clearSession();
   }

@@ -93,8 +93,8 @@ export function TaskProvider({ children }) {
   const createTask = useCallback(
     async (payload) => {
       if (!isAuthenticated) {
-        toast.error('Please create an account to write tasks.');
-        throw new Error('UNAUTHENTICATED');
+        toast.error('Please login to write tasks.');
+        return; ;
       }
       try {
         const newTask = await taskService.createTask(payload);
@@ -105,7 +105,7 @@ export function TaskProvider({ children }) {
         return newTask;
       } catch (err) {
         if (err.response?.status === 401) {
-          toast.error('Please create an account to write tasks.');
+          toast.error('Session expired. Please log in again.');
         }
         throw err;
       }
