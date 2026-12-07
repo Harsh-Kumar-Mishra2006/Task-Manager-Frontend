@@ -8,18 +8,10 @@ const SOCKET_URL =
 
 let socket = null;
 
-/**
- * Get or create the shared socket instance.
- * Auth is cookie-based — no token in handshake.
- * Call `resetSocket()` on logout / session expiry.
- */
 const getSocket = () => {
   if (socket) return socket;
 
   socket = io(SOCKET_URL, {
-    // FIX: no `auth: { token }` — httpOnly cookie carries the session.
-    // `withCredentials: true` is REQUIRED so the browser attaches the cookie
-    // to the Socket.IO handshake (and to the polling fallback).
     withCredentials: true,
     transports: ['websocket', 'polling'],
     reconnection: true,
