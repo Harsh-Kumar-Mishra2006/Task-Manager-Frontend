@@ -11,7 +11,12 @@ let socket = null;
 const getSocket = () => {
   if (socket) return socket;
 
+  const token = localStorage.getItem('token');
+
   socket = io(SOCKET_URL, {
+    auth: {
+      token: token
+    },
     withCredentials: true,
     transports: ['websocket', 'polling'],
     reconnection: true,

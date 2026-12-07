@@ -9,12 +9,13 @@ import Signup from './pages/auth/Signup';
 import Login from './pages/auth/Login';
 import Profile from './pages/auth/Profile';
 import Dashboard from './pages/Dashboard'; 
+import Chat from './pages/Chat';
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <TaskProvider> {/* Wrap tasks in TaskProvider */}
+        <TaskProvider> 
           <Toaster position="top-right" toastOptions={{ duration: 3500, style: { fontSize: '14px' } }} />
           <Navbar />
           <Routes>
@@ -40,6 +41,16 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
+            <Route
+              path="/chat"
+              element={
+                <ProtectedRoute>
+                  <Chat/>
+                </ProtectedRoute>
+              }
+            />
+
 
             {/* Default redirect */}
             <Route path="/" element={<Navigate to="/tasks" replace />} />

@@ -45,9 +45,13 @@ export default function Navbar() {
                 <NavLink to="/tasks" className={navLinkClasses}>
                   Tasks
                 </NavLink>
+                <NavLink to="/chat" className={navLinkClasses}>
+                  Chat
+                </NavLink>
                 <NavLink to="/profile" className={navLinkClasses}>
                   Profile
                 </NavLink>
+
               </div>
 
               {/* User Section */}
